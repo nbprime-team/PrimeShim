@@ -1,0 +1,9 @@
+# 本地生成的模拟器依赖（661 MB，可重建）
+tools-local/
+# 运行期设备盘与固件
+runtime/
+firmware/
+# 运行产物
+out/
+build/
+*.img
