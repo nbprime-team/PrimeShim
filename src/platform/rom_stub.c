@@ -14,7 +14,7 @@
  * M1_ROM_API_MISMATCH, our loader skips the flush).  So we write the real
  * instruction sequences, not a bare "bx lr":
  *
- *   clean_line    mcr p15,0,r0,c7,c10,3 ; bx lr
+ *   clean_line    mcr p15,0,r0,c7,c10,1 ; bx lr
  *   drain         mov r0,#0 ; mcr p15,0,r0,c7,c10,4 ; bx lr
  *   invalidate_i  mov r0,#0 ; mcr p15,0,r0,c7,c5,0  ; bx lr
  */
