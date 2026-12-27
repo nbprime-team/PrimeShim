@@ -72,12 +72,20 @@ make test          # 原生小测试（device.c）
 ## 运行
 
 ```bash
-# 窗口（需要系统里的 qemu-arm 和 /usr/arm-linux-gnueabi）
-make run-pc
-
-# 无头：装一个应用进 C:\DATA 后
+# 无头（推荐；用 tools-local 里自带的 qemu-arm，什么都不用装）
 python3 nbrun.py --app nbcode --out out/sweep --watch 10
 python3 nbrun.py --all-deployed --out out/sweep --watch 10
+
+# 窗口（SDL2）。系统里有 qemu-arm + /usr/arm-linux-gnueabi 时：
+make run-pc
+
+# 没有系统 qemu 的话，用 tools-local 里那套（SDL2 也在里面）：
+LD_LIBRARY_PATH=$PWD/tools-local/root/usr/lib/x86_64-linux-gnu \
+build/pc/primeshim-sdl \
+  tools-local/root/usr/bin/qemu-arm -B 0x100000000 \
+  -E LD_LIBRARY_PATH=$PWD/tools-local/root/usr/lib/x86_64-linux-gnu \
+  -L $PWD/tools-local/root/usr/arm-linux-gnueabi \
+  build/pc/primeshim.elf --firmware firmware/20250915/armfir.elf
 ```
 
 WSL2 走 WSLg 的 wayland 时：
