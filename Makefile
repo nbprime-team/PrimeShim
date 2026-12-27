@@ -1,6 +1,6 @@
 HOST ?= pc
 DATA_DIR ?= runtime/prime_data
-FIRMWARE ?= firmware/2025-15270/armfir.elf
+FIRMWARE ?= firmware/20250915/armfir.elf
 KEYBOARD_DEVICE ?= /dev/input/event0
 TOUCH_DEVICE ?= /dev/input/event1
 
