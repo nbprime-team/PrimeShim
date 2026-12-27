@@ -780,6 +780,7 @@ uint32_t SDKLIB_GetEvent(ui_event_prime_s* event_prime) {
     struct timespec ts;
     struct timeval tp;
     int rc = 0;
+    uint32_t got = 0;
     static struct timeval last_heartbeat = {0, 0};
 
     memset(event_prime, 0, sizeof(ui_event_prime_s));
@@ -801,7 +802,7 @@ uint32_t SDKLIB_GetEvent(ui_event_prime_s* event_prime) {
                 event_prime->event_type = UI_EVENT_TYPE_INDICATOR_TIMER;
                 last_heartbeat = tp;
                 pthread_mutex_unlock(&events_mutex);
-                return 0;
+                return 1;
             }
         }
 
@@ -817,6 +818,7 @@ uint32_t SDKLIB_GetEvent(ui_event_prime_s* event_prime) {
         PS_LOG_TRACE("event", "emitting heartbeat");
         event_prime->event_type = UI_EVENT_TYPE_INDICATOR_TIMER;
         gettimeofday(&last_heartbeat, NULL);
+        got = 1;
     }
     else if (queue_count > 0) {
     #else
@@ -830,6 +832,7 @@ uint32_t SDKLIB_GetEvent(ui_event_prime_s* event_prime) {
         //*event_prime = packet_queue[queue_head];
         queue_head = (queue_head + 1) % 8;
         queue_count--;
+        got = 1;
         pthread_cond_broadcast(&events_cond);
 
         if (primeshim_log_enabled(PRIMESHIM_LOG_TRACE) &&
@@ -849,7 +852,10 @@ uint32_t SDKLIB_GetEvent(ui_event_prime_s* event_prime) {
 
 
     pthread_mutex_unlock(&events_mutex);
-    return 0;
+    /* 真固件的 get_event 在"取到事件"时返回 1、"没有"时返回 0。原来这里恒返回 0，
+     * 于是任何看返回值的调用方（比如 nbapp 的常驻中继：while (!got) 再取）都会
+     * 把它当成"没事件"——中继会卡在重试里、按键永远送不到应用。 */
+    return got;
 }
 
 //------misc----------
