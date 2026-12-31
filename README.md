@@ -124,6 +124,7 @@ run_keys.py     单次注入按键/触摸并截图
 fbview/fbdiff/fbband.py   帧的文字描述 / 差异 / 字符带
 NOTES-fidelity.md         能力边界（必读）
 docs/                     细节文档
+tests/          宿主侧自检（device_test.c：驱动注册表与 open/ioctl/close 分派；`make test`）
 ```
 
 ## 已知坑

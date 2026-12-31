@@ -49,14 +49,19 @@ python3 tools/bench.py --app sanguosha --key none   # 只看 load_s，不刺激�
 > 单次 `paint n=20` 的 20 帧跨越状态切换，数值是「这 20 帧的平均」；比较时
 > 保持同样的参数（`--watch` / `--key`）才有意义。
 
-## 2. 现有测试实测（2026-12-31）
+## 2. 现有测试实测（2027-01-01）
 
 | 命令 | 结果 |
 |---|---|
 | `make -C nb-code test-host` | **585 checks, 0 failure(s)** |
+| `make -C nb-code test-strings` | ok（用户可见字符串里没有 F1..F6） |
 | `make -C toolchain/sdk test` → `./build/host_test` | OK（arena 分配器） |
-| `make -C primeshim test` | **失败**：`tests/device_test.c` 不在仓库里 |
+| `make -C primeshim test` → `build/tests/device-test` | **134 checks, 0 failure(s)**（`tests/device_test.c`：驱动注册表 + open/ioctl/close 分派） |
 | `python3 primeshim/tools/bench.py` | 见上，`ok: true` |
+
+> 2026-12-31 时 `make -C primeshim test` 是坏的：Makefile 的 `test:` 目标引用
+> `tests/device_test.c`，而那个文件不在仓库里。现在文件补上了（只编
+> `src/device.c` + `src/log.c`，不需要交叉工具链，也不进模拟器）。
 
 ## 3. `toolchain/tools/nbverify.sh` 的覆盖
 
@@ -78,26 +83,25 @@ python3 tools/bench.py --app sanguosha --key none   # 只看 load_s，不刺激�
    （nb-freetype、nbui、**nmd**、libmath、nblua、nbtcc、superchinese、nbfont；
    缺一个算失败）。
 6. 版本一致性：`nbversion.py --check`。
+7. 宿主侧自检（2e，不碰模拟器）：`nb-code` 的 `test-strings` 与 `test-host`
+   （585 checks）、`toolchain/sdk` 的 `make test`（`build/host_test`）、
+   `primeshim` 的 `make test`（`build/tests/device-test`，134 checks）。
 
 **模拟器段（`--quick` 跳过）**
 
-7. 把 6 组 `.nbl`（nb-freetype、nbui、nmd、nblua、libmath、nbtcc）同步到
+8. 把 6 组 `.nbl`（nb-freetype、nbui、nmd、nblua、libmath、nbtcc）同步到
    `runtime/prime_data/C/nblibs`。
-8. 部署 `nbhello`、`nbstress` 到 `C:\DATA`；`nbrun.py --app nbstress --watch 55`
+9. 部署 `nbhello`、`nbstress` 到 `C:\DATA`；`nbrun.py --app nbstress --watch 55`
    只看 verdict 不是 `CRASH`。
-9. nbstress 稳定性：`nbstress.hpappdir/log.txt` 的 `RESULT` 要 `pass 30 fail 0`。
-10. nmarkdown 引擎：`make -f Makefile.nmd`、`SELFTEST=1 APP=nmdsf` 构建并
+10. nbstress 稳定性：`nbstress.hpappdir/log.txt` 的 `RESULT` 要 `pass 30 fail 0`。
+11. nmarkdown 引擎：`make -f Makefile.nmd`、`SELFTEST=1 APP=nmdsf` 构建并
     跑 `nbrun.py --app nmdsf --watch 20`，读 `nmdsf.txt` 要 `p ≥ 4 && rc = 0`；
     `leak.txt` 若是 STAGE 构建则要 `fwlive=0 fall=0`。
 
 ### 它没覆盖的（缺口）
 
-- **nb-code**：`make test-host`（585 checks）、`make test-emu`
-  （`tests/test_emu.py` 模拟器 harness）、`make test-strings` 都没被 nbverify 调用。
-- **toolchain/sdk**：`make test` → `build/host_test`（arena 分配器）没被调用。
-- **primeshim**：`make test` → `build/tests/device-test` 没被 nbverify 调用；而且
-  **现在 `make test` 本身就报错**——`tests/device_test.c` 不在仓库里
-  （`没有规则可制作目标 tests/device_test.c`），是个待修的口子。
+- **nb-code**：`test-emu`（`tests/test_emu.py` 模拟器 harness）仍没被 nbverify
+  调用（`test-host` / `test-strings` 已进 2e）。
 - **nb-pkg**：`tests/test_nbpkg.py`、`tests/test_device.py` 没被调用。
 - **nb-sanguosha**：不在 nbverify 里（GPL，不在 `nb-package-index`）；也没有自己的
   测试目标，只有 `bench.py` 能跑。
