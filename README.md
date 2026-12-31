@@ -24,6 +24,7 @@ PrimeShim 把固件的 SVC / 外设访问改写到 Linux 侧。
 python3 run_keys.py out/x.png "0xB1@8,0x0D@10" 14   # 注入按键/触摸 + 截图
 python3 fbview.py out/x.png                        # 一帧的文字描述（色块/字符带）
 python3 fbdiff.py a.png b.png                      # 两帧差异
+python3 tools/bench.py --app sanguosha            # 加载/绘制性能基线（一行 JSON）
 ```
 
 `nbrun.py` 会写 `report.json`，verdict 是 `ok` / `NO-LAUNCH` / `DIED` /
@@ -117,6 +118,7 @@ src/platform/   debug_device（后门）、rom_stub、unimplemented、lcd_*
 src/host/       sdl_host.c（窗口前端）
 include/        头文件
 tools/          fw_extract.py、prepare_runtime.sh、generate_shim.py、interruptmap.txt…
+tools/bench.py  加载/绘制性能基线（读应用的 load_s 与 paint n=20，打印一行 JSON）
 nbrun.py        无头驱动（启动→按键→截图→判定，写 report.json）
 run_keys.py     单次注入按键/触摸并截图
 fbview/fbdiff/fbband.py   帧的文字描述 / 差异 / 字符带
