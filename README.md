@@ -2,7 +2,7 @@
 
 在 x86-64 Linux（或 WSL2）上用 `qemu-arm` 跑 HP Prime G1 的**真实固件**
 （`armfir.elf` + `PRIME_OS.ROM`），用来在 PC 上测试**后门应用**——也就是由固件
-自己的 shellcode loader 装载的那类映像：nbapp 应用、primeLua、primetcc、DOOM……
+自己的 shellcode loader 装载的那类映像（如 nbapp 应用）。
 
 它不"模拟 HP Prime 的界面"：真固件就是一个 ARM ELF，`qemu-user` 提供 CPU，
 PrimeShim 把固件的 SVC / 外设访问改写到 Linux 侧。
