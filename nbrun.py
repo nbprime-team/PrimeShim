@@ -117,38 +117,6 @@ class Run:
                             'chord': list(names)})
         time.sleep(KEY_GAP)
 
-    def type(self, text):
-        """Type `text` into a HOME entry line, case included.
-
-        One character at a time, and each alpha character pays its own F7:
-        Home starts uppercase, F7 goes empty -> once-upper, and Shift flips
-        that single step to lowercase.  A one-shot is consumed by the key, so
-        the state is back to empty afterwards and every character starts from
-        the same known place.  Slower than locking the case, and it removes the
-        whole class of bug where a wrong lock produces "NBcODE" -- which the
-        firmware resolves to nothing and answers with 0.
-        """
-        for ch in text:
-            if 'A' <= ch <= 'Z':
-                self.key('alpha'); self.key_resume(ALPHA[ch])
-            elif 'a' <= ch <= 'z':
-                self.key('alpha'); self.key('shift')
-                self.key_resume(ALPHA[ch.upper()])
-            elif ch == '(':
-                self.key('alpha'); self.key_resume(KEYS['paren'])
-            elif ch == '"':
-                self.key('alpha'); self.key_resume(KEYS['quote'])
-            elif ch.isdigit():
-                self.key_resume(ch)
-            elif ch == '-':
-                self.key_resume('minus')
-            elif ch == '.':
-                self.key_resume('dot')
-            elif ch == ' ':
-                self.key_resume('space')
-            else:
-                raise SystemExit('nbrun: cannot type %r' % ch)
-
     def reset_alpha(self):
         """Neutral entry line and neutral alpha: Esc twice.
 
@@ -192,19 +160,21 @@ class Run:
                 self.key_resume(ALPHA[ch.upper()])
 
     def type(self, text):
-        """Type `text` into a HOME entry line, case included."""
-        lower = any(c.islower() for c in text.upper() if c.isalpha()) and \
-                any(c.islower() for c in text)
-        self.lock_lower() if lower else self.lock_upper()
+        """Type `text` into a HOME entry line, case included.
+
+        Letters keep the alpha lock on; digits and symbols must temporarily
+        leave it first, otherwise '3' types '#' and '-' types ':'.
+        """
+        self.lock_upper()
         for ch in text:
             if ch.isalpha():
                 self.type_alpha(ch)
             elif ch.isdigit():
-                self.key_resume(ch)
+                self.alpha_empty(); self.key_resume(ch); self.lock_upper()
             elif ch == '-':
-                self.key_resume('minus')
+                self.alpha_empty(); self.key_resume('minus'); self.lock_upper()
             elif ch == '.':
-                self.key_resume('dot')
+                self.alpha_empty(); self.key_resume('dot'); self.lock_upper()
             else:
                 raise SystemExit('nbrun: cannot type %r' % ch)
         self.alpha_empty()
